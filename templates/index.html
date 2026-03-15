@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>California House Price Predictor 🏠</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blue: #1a6fc4;
+            --gold: #F5A623;
+            --deep: #0A0F1A;
+            --card: #0d1525;
+            --border: rgba(26,111,196,0.25);
+            --text: #E8F0FE;
+            --muted: rgba(232,240,254,0.45);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background Slideshow */
+        .bg-slideshow {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .bg-slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            animation: bgZoom 10s ease-in-out infinite;
+        }
+
+        .bg-slide.active { opacity: 1; }
+
+        .bg-slide:nth-child(1) {
+            background-image: url('https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=1920&q=80');
+        }
+        .bg-slide:nth-child(2) {
+            background-image: url('https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=1920&q=80');
+        }
+        .bg-slide:nth-child(3) {
+            background-image: url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&q=80');
+        }
+        .bg-slide:nth-child(4) {
+            background-image: url('https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1920&q=80');
+        }
+        .bg-slide:nth-child(5) {
+            background-image: url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=1920&q=80');
+        }
+
+        /* Dark overlay */
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(0,5,20,0.52) 0%,
+                rgba(0,10,30,0.58) 50%,
+                rgba(0,5,20,0.52) 100%
+            );
+            z-index: 1;
+        }
+
+        @keyframes bgZoom {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 2;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeDown 0.8s ease both;
+        }
+
+        .header-tag {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold);
+            border: 1px solid rgba(245,166,35,0.3);
+            padding: 6px 16px;
+            border-radius: 100px;
+            margin-bottom: 20px;
+            background: rgba(245,166,35,0.08);
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.2rem, 6vw, 3.8rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, #fff 30%, var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 1rem;
+            font-weight: 300;
+            max-width: 420px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            animation: fadeUp 0.8s 0.2s ease both;
+        }
+
+        .stat { text-align: center; }
+
+        .stat-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* Main card */
+        .card {
+            background: rgba(5,10,25,0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 44px;
+            animation: fadeUp 0.8s 0.3s ease both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--blue), var(--gold), transparent);
+        }
+
+        /* Search box */
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(26,111,196,0.2);
+            border-radius: 12px;
+            padding: 13px 16px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.25s;
+        }
+
+        .search-input::placeholder { color: rgba(232,240,254,0.25); }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--blue);
+            background: rgba(26,111,196,0.08);
+        }
+
+        .search-btn {
+            padding: 13px 22px;
+            background: linear-gradient(135deg, var(--blue), #1557a0);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(26,111,196,0.4);
+        }
+
+        .location-info {
+            display: none;
+            background: rgba(46,213,115,0.08);
+            border: 1px solid rgba(46,213,115,0.25);
+            border-radius: 10px;
+            padding: 10px 15px;
+            color: #2ed573;
+            font-size: 0.82rem;
+            margin-bottom: 20px;
+        }
+
+        .divider {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.78rem;
+            margin: 16px 0 20px;
+            letter-spacing: 0.05em;
+        }
+
+        /* Section title */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            color: var(--gold);
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* Form grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        .form-group.full { grid-column: 1 / -1; }
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        input[type="number"] {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(26,111,196,0.18);
+            border-radius: 12px;
+            padding: 13px 15px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.25s;
+            width: 100%;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--blue);
+            background: rgba(26,111,196,0.07);
+            box-shadow: 0 0 0 3px rgba(26,111,196,0.12);
+        }
+
+        input[type="number"]::placeholder { color: rgba(232,240,254,0.2); }
+
+        .locked {
+            background: rgba(46,213,115,0.06) !important;
+            border-color: rgba(46,213,115,0.3) !important;
+            color: #2ed573 !important;
+        }
+
+        /* Predict button */
+        .predict-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--blue), #1557a0);
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.03em;
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(26,111,196,0.4);
+        }
+
+        /* Result card */
+        .result-card {
+            display: none;
+            margin-top: 26px;
+            background: linear-gradient(135deg, rgba(26,111,196,0.12), rgba(245,166,35,0.06));
+            border: 1px solid rgba(26,111,196,0.3);
+            border-radius: 20px;
+            padding: 34px;
+            text-align: center;
+            animation: resultPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '🏠';
+            position: absolute;
+            font-size: 7rem;
+            opacity: 0.04;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .result-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .result-price {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(2.6rem, 8vw, 4.2rem);
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1;
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
+            text-shadow: 0 0 40px rgba(245,166,35,0.3);
+        }
+
+        .result-sub {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.1rem;
+            color: var(--gold);
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .result-details {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .result-detail-item {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(26,111,196,0.2);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .result-detail-item span {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 44px;
+            color: var(--muted);
+            font-size: 0.78rem;
+            animation: fadeUp 0.8s 0.5s ease both;
+        }
+
+        .footer strong { color: var(--gold); }
+
+        /* Animations */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes resultPop {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ===== PLACES SECTION ===== */
+        .places-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 28px;
+            background: rgba(5,10,25,0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 6px;
+        }
+
+        .places-tab {
+            flex: 1;
+            padding: 11px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .places-tab.active { background: linear-gradient(135deg, var(--blue), #1557a0); color: #fff; font-weight: 600; }
+        .places-tab:hover:not(.active) { color: var(--text); background: rgba(26,111,196,0.1); }
+
+        .places-panel { display: none; }
+        .places-panel.active { display: block; animation: fadeUp 0.4s ease both; }
+
+        .places-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+        .place-card {
+            background: rgba(5,10,25,0.75);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .place-card:hover { transform: translateY(-5px); border-color: var(--blue); box-shadow: 0 15px 40px rgba(26,111,196,0.2); }
+
+        .place-image {
+            width: 100%;
+            height: 175px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .place-card:hover .place-image { transform: scale(1.05); }
+
+        .place-image-placeholder {
+            width: 100%;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, rgba(26,111,196,0.1), rgba(245,166,35,0.05));
+        }
+
+        .place-body { padding: 18px; }
+
+        .place-tag {
+            display: inline-block;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: rgba(245,166,35,0.1);
+            border-radius: 6px;
+            padding: 3px 10px;
+            margin-bottom: 9px;
+        }
+
+        .place-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
+        .place-address { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+
+        .place-footer { display: flex; align-items: center; justify-content: space-between; }
+        .place-rating { display: flex; align-items: center; gap: 5px; font-size: 0.82rem; font-weight: 600; color: var(--gold); }
+        .place-hours { font-size: 0.72rem; color: rgba(46,213,115,0.9); }
+
+        .maps-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 6px 14px;
+            background: rgba(26,111,196,0.15);
+            border: 1px solid rgba(26,111,196,0.3);
+            border-radius: 8px;
+            color: #5b9cf6;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .maps-btn:hover { background: rgba(26,111,196,0.3); }
+
+        /* ===== NEWS / INFO / CONTACT ===== */
+        .page-header { text-align:center; margin-bottom:40px; }
+        .page-header h2 { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:900; background:linear-gradient(135deg,#fff 30%,#F5A623); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:8px; }
+        .page-header p { color:var(--muted); font-size:0.95rem; }
+
+        .news-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+        .news-card { background:rgba(5,10,25,0.75); backdrop-filter:blur(20px); border:1px solid var(--border); border-radius:16px; padding:24px; transition:all 0.3s; cursor:pointer; }
+        .news-card:hover { transform:translateY(-4px); border-color:var(--blue); }
+        .news-tag { display:inline-block; font-size:0.65rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:#5b9cf6; background:rgba(26,111,196,0.12); border-radius:6px; padding:3px 10px; margin-bottom:12px; }
+        .news-card h3 { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--text); margin-bottom:8px; line-height:1.4; }
+        .news-card p { font-size:0.82rem; color:var(--muted); line-height:1.6; margin-bottom:14px; }
+        .news-date { font-size:0.72rem; color:rgba(232,240,254,0.3); }
+
+        .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+        .info-card { background:rgba(5,10,25,0.75); backdrop-filter:blur(20px); border:1px solid var(--border); border-radius:16px; padding:28px; text-align:center; transition:all 0.3s; }
+        .info-card:hover { border-color:var(--blue); transform:translateY(-3px); }
+        .info-icon { font-size:2.5rem; margin-bottom:14px; }
+        .info-card h3 { font-family:'Playfair Display',serif; font-size:1rem; color:#F5A623; margin-bottom:10px; }
+        .info-card p { font-size:0.83rem; color:var(--muted); line-height:1.7; }
+
+        .tips-card { background:rgba(5,10,25,0.75); backdrop-filter:blur(20px); border:1px solid var(--border); border-radius:16px; padding:32px; }
+        .tip-item { display:flex; align-items:flex-start; gap:14px; padding:14px 0; border-bottom:1px solid rgba(26,111,196,0.08); }
+        .tip-item:last-child { border-bottom:none; }
+        .tip-num { width:32px; height:32px; background:rgba(26,111,196,0.15); border:1px solid var(--border); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700; color:#5b9cf6; flex-shrink:0; }
+        .tip-content h4 { font-size:0.9rem; font-weight:600; color:var(--text); margin-bottom:4px; }
+        .tip-content p { font-size:0.8rem; color:var(--muted); line-height:1.5; }
+
+        .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+        .contact-info-card, .contact-form-card { background:rgba(5,10,25,0.75); backdrop-filter:blur(20px); border:1px solid var(--border); border-radius:20px; padding:36px; }
+        .contact-form-card { position:relative; overflow:hidden; }
+        .contact-form-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--blue),#F5A623,transparent); }
+        .contact-item { display:flex; align-items:center; gap:16px; padding:16px 0; border-bottom:1px solid rgba(26,111,196,0.08); }
+        .contact-item:last-child { border-bottom:none; }
+        .contact-icon { width:44px; height:44px; background:rgba(26,111,196,0.12); border:1px solid var(--border); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+        .contact-label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); margin-bottom:3px; }
+        .contact-value { font-size:0.92rem; color:var(--text); font-weight:500; }
+        .form-row { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+        .success-msg { display:none; background:rgba(46,213,115,0.1); border:1px solid rgba(46,213,115,0.3); border-radius:12px; padding:14px; text-align:center; color:#2ed573; font-size:0.9rem; margin-top:12px; }
+
+        .section-divider { font-family:'Playfair Display',serif; font-size:1.05rem; color:#F5A623; margin-bottom:22px; display:flex; align-items:center; gap:10px; }
+        .section-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+        /* ===== EDUCATION SECTION ===== */
+        .edu-tabs { display:flex; gap:10px; margin-bottom:28px; background:rgba(5,10,25,0.6); backdrop-filter:blur(10px); border:1px solid var(--border); border-radius:16px; padding:6px; }
+        .edu-tab { flex:1; padding:11px; border:none; border-radius:12px; background:transparent; color:var(--muted); font-family:'DM Sans',sans-serif; font-size:0.92rem; font-weight:500; cursor:pointer; transition:all 0.25s; }
+        .edu-tab.active { background:linear-gradient(135deg, var(--blue), #1557a0); color:#fff; font-weight:600; }
+        .edu-tab:hover:not(.active) { color:var(--text); background:rgba(26,111,196,0.1); }
+        .edu-panel { display:none; }
+        .edu-panel.active { display:block; animation:fadeUp 0.4s ease both; }
+        .edu-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+        .edu-card { background:rgba(5,10,25,0.75); backdrop-filter:blur(20px); border:1px solid var(--border); border-radius:18px; overflow:hidden; transition:all 0.3s; }
+        .edu-card:hover { transform:translateY(-5px); border-color:var(--blue); box-shadow:0 15px 40px rgba(26,111,196,0.2); }
+        .edu-img { width:100%; height:165px; object-fit:cover; display:block; transition:transform 0.4s ease; filter:brightness(0.92); }
+        .edu-card:hover .edu-img { transform:scale(1.06); filter:brightness(1); }
+        .edu-img-placeholder { width:100%; height:165px; display:flex; align-items:center; justify-content:center; font-size:3rem; background:linear-gradient(135deg,rgba(26,111,196,0.1),rgba(245,166,35,0.05)); }
+        .edu-body { padding:18px; }
+        .edu-tag { display:inline-block; font-size:0.62rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:#F5A623; background:rgba(245,166,35,0.1); border-radius:6px; padding:3px 10px; margin-bottom:9px; }
+        .edu-name { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--text); margin-bottom:5px; line-height:1.3; }
+        .edu-address { font-size:0.78rem; color:var(--muted); margin-bottom:10px; line-height:1.4; }
+        .edu-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+        .edu-rating { font-size:0.82rem; font-weight:600; color:#F5A623; }
+        .edu-hours { font-size:0.72rem; color:rgba(46,213,115,0.9); }
+        @media (max-width:650px) { .edu-grid { grid-template-columns:1fr; } }
+
+        @media (max-width: 650px) {
+            .news-grid, .info-grid, .contact-grid { grid-template-columns:1fr; }
+            .places-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Slideshow -->
+    <div class="bg-slideshow">
+        <div class="bg-slide active"></div>
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+    </div>
+    <div class="bg-overlay"></div>
+
+    <!-- Navbar -->
+    <nav style="position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(0,5,20,0.7);backdrop-filter:blur(20px);border-bottom:1px solid rgba(26,111,196,0.25);padding:0 30px;display:flex;align-items:center;justify-content:space-between;height:64px;">
+        <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:#F5A623;">🌴 CA Price Predictor</div>
+        <div style="display:flex;gap:6px;">
+            <button onclick="showSection('predict')" style="padding:8px 14px;border:none;border-radius:8px;background:rgba(26,111,196,0.2);color:#E8F0FE;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;cursor:pointer;" id="btn-predict">🔮 Predict</button>
+            <button onclick="showSection('news')" style="padding:8px 14px;border:none;border-radius:8px;background:transparent;color:rgba(232,240,254,0.45);font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;cursor:pointer;" id="btn-news">📰 News</button>
+            <button onclick="showSection('places')" style="padding:8px 14px;border:none;border-radius:8px;background:transparent;color:rgba(232,240,254,0.45);font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;cursor:pointer;" id="btn-places">📍 Places</button>
+            <button onclick="showSection('education')" style="padding:8px 14px;border:none;border-radius:8px;background:transparent;color:rgba(232,240,254,0.45);font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;cursor:pointer;" id="btn-education">🎓 Education</button>
+            <button onclick="showSection('info')" style="padding:8px 14px;border:none;border-radius:8px;background:transparent;color:rgba(232,240,254,0.45);font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;cursor:pointer;" id="btn-info">ℹ️ Info</button>
+            <button onclick="showSection('contact')" style="padding:8px 14px;border:none;border-radius:8px;background:transparent;color:rgba(232,240,254,0.45);font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;cursor:pointer;" id="btn-contact">📩 Contact</button>
+        </div>
+    </nav>
+
+    <div class="wrapper">
+
+        <!-- ===== PREDICT SECTION ===== -->
+        <div id="section-predict" style="display:block;animation:fadeUp 0.5s ease both;">
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-tag">🌴 California Real Estate ML</div>
+            <h1>California House<br>Price Predictor</h1>
+            <p>Powered by LightGBM with 85.85% accuracy — get instant price estimates for any California city.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-num">85%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">20K+</div>
+                <div class="stat-label">Data Points</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">20+</div>
+                <div class="stat-label">Cities</div>
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="card">
+
+            <!-- City Search -->
+            <div class="search-box">
+                <input type="text" class="search-input" id="cityInput" placeholder="🔍 Search California city... (e.g. Los Angeles, San Francisco)">
+                <button class="search-btn" id="searchBtn">Search</button>
+            </div>
+            <div class="location-info" id="locationInfo"></div>
+            <div class="divider">── OR manually enter pannunga ──</div>
+
+            <div class="section-title">Property Details</div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Median Income</label>
+                    <input type="number" id="MedInc" placeholder="e.g. 5.0" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>House Age (years)</label>
+                    <input type="number" id="HouseAge" placeholder="e.g. 20">
+                </div>
+                <div class="form-group">
+                    <label>Average Rooms</label>
+                    <input type="number" id="AveRooms" placeholder="e.g. 6" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Average Bedrooms</label>
+                    <input type="number" id="AveBedrms" placeholder="e.g. 1" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Population</label>
+                    <input type="number" id="Population" placeholder="e.g. 1000">
+                </div>
+                <div class="form-group">
+                    <label>Average Occupants</label>
+                    <input type="number" id="AveOccup" placeholder="e.g. 3" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Latitude 📍</label>
+                    <input type="number" id="Latitude" placeholder="Auto fill aagum" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Longitude 📍</label>
+                    <input type="number" id="Longitude" placeholder="Auto fill aagum" step="0.01">
+                </div>
+            </div>
+
+            <button class="predict-btn" id="predictBtn">🔮 Predict Price</button>
+
+            <div class="result-card" id="resultCard">
+                <div class="result-label">Estimated House Price</div>
+                <div class="result-price" id="resultPrice">$0</div>
+                <div class="result-sub" id="resultSub"></div>
+                <div class="result-details" id="resultDetails"></div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            Built with <strong>LightGBM + FastAPI</strong> · California Housing Dataset · <strong>85.85% R² Accuracy</strong>
+        </div>
+
+        </div> <!-- end section-predict -->
+
+        <!-- ===== PLACES SECTION ===== -->
+        <div id="section-places" style="display:none;animation:fadeUp 0.5s ease both;">
+            <div style="text-align:center;margin-bottom:40px;">
+                <h2 style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;background:linear-gradient(135deg,#fff 30%,#F5A623);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;">📍 Explore California</h2>
+                <p style="color:var(--muted);font-size:0.95rem;">Best scenic spots & top shopping malls in California</p>
+            </div>
+
+            <div class="places-tabs">
+                <button class="places-tab active" onclick="switchTab('views',this)">🌅 Best View Places</button>
+                <button class="places-tab" onclick="switchTab('malls',this)">🛍️ Shopping Malls</button>
+            </div>
+
+            <!-- View Places -->
+            <div class="places-panel active" id="panel-views">
+                <div class="places-grid">
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://tse2.mm.bing.net/th/id/OIP.C4kDx60A77iquj372uzvOwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Keys View Joshua Tree" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">🏔️</div>
+                        <div class="place-body">
+                            <div class="place-tag">Scenic Overlook</div>
+                            <div class="place-name">Keys View - Joshua Tree</div>
+                            <div class="place-address">📍 Joshua Tree National Park, California</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.8 <span style="color:var(--muted);font-weight:400">(3.9K reviews)</span></div>
+                                <div class="place-hours">🕐 Open 24 hours</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=33.9265764,-116.1872155" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80" alt="Crescent Beach Overlook" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">🌊</div>
+                        <div class="place-body">
+                            <div class="place-tag">Coastal View</div>
+                            <div class="place-name">Crescent Beach Overlook</div>
+                            <div class="place-address">📍 Crescent City, CA 95531</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.9 <span style="color:var(--muted);font-weight:400">(658 reviews)</span></div>
+                                <div class="place-hours">🕐 Open 24 hours</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=41.7071579,-124.1438099" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1534430480872-3498386e7856?w=600&q=80" alt="Baldwin Hills LA View" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">🌆</div>
+                        <div class="place-body">
+                            <div class="place-tag">City Panorama</div>
+                            <div class="place-name">Baldwin Hills Scenic Overlook</div>
+                            <div class="place-address">📍 6300 Hetzler Rd, Culver City, CA</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.8 <span style="color:var(--muted);font-weight:400">(4.9K reviews)</span></div>
+                                <div class="place-hours">🕐 6 AM – 9 PM</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=34.0182,-118.38191" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600&q=80" alt="Panoramic Point Kings Canyon" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">🌄</div>
+                        <div class="place-body">
+                            <div class="place-tag">Mountain View</div>
+                            <div class="place-name">Panoramic Point Overlook</div>
+                            <div class="place-address">📍 Kings Canyon National Park, CA</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.8 <span style="color:var(--muted);font-weight:400">(443 reviews)</span></div>
+                                <div class="place-hours">🕐 Sunrise – Sunset</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=36.7543505,-118.94416" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=600&q=80" alt="Point Lobos Reserve" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">🦭</div>
+                        <div class="place-body">
+                            <div class="place-tag">Nature Reserve</div>
+                            <div class="place-name">Point Lobos State Natural Reserve</div>
+                            <div class="place-address">📍 Carmel-By-The-Sea, CA 93923</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.8 <span style="color:var(--muted);font-weight:400">(10.5K reviews)</span></div>
+                                <div class="place-hours">🕐 8 AM – 4:30 PM</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=36.5177696,-121.9446791" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=600&q=80" alt="Ragged Point Ocean" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">🌅</div>
+                        <div class="place-body">
+                            <div class="place-tag">Ocean View</div>
+                            <div class="place-name">Ragged Point Scenic View</div>
+                            <div class="place-address">📍 19019 CA-1, Ragged Point, CA</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.8 <span style="color:var(--muted);font-weight:400">(339 reviews)</span></div>
+                                <div class="place-hours">🕐 Open 24 hours</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=35.7806169,-121.32997" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Shopping Malls -->
+            <div class="places-panel" id="panel-malls">
+                <div class="places-grid">
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://th.bing.com/th/id/OIP.texgqgtZn3AJyc3KCak4BAHaE8?w=264&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" alt="The Grove LA" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">🌳</div>
+                        <div class="place-body">
+                            <div class="place-tag">Outdoor Mall</div>
+                            <div class="place-name">The Grove</div>
+                            <div class="place-address">📍 189 The Grove Dr, Los Angeles, CA</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.6 <span style="color:var(--muted);font-weight:400">(27.8K reviews)</span></div>
+                                <div class="place-hours">🕐 10 AM – 9 PM</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=34.0719407,-118.35751" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1567449303183-ae0d6ed1498e?w=600&q=80" alt="Westfield Century City" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">💎</div>
+                        <div class="place-body">
+                            <div class="place-tag">Luxury Mall</div>
+                            <div class="place-name">Westfield Century City</div>
+                            <div class="place-address">📍 10250 Santa Monica Blvd, LA, CA</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.5 <span style="color:var(--muted);font-weight:400">(14.5K reviews)</span></div>
+                                <div class="place-hours">🕐 10 AM – 9 PM</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=34.0586592,-118.4190309" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=600&q=80" alt="Westfield Topanga" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">🛍️</div>
+                        <div class="place-body">
+                            <div class="place-tag">Top Rated</div>
+                            <div class="place-name">Westfield Topanga</div>
+                            <div class="place-address">📍 6600 Topanga Canyon Blvd, Canoga Park, CA</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.5 <span style="color:var(--muted);font-weight:400">(15.4K reviews)</span></div>
+                                <div class="place-hours">🕐 10 AM – 8 PM</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=34.190191,-118.60306" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=600&q=80" alt="Westfield Culver City" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">🏬</div>
+                        <div class="place-body">
+                            <div class="place-tag">Popular Mall</div>
+                            <div class="place-name">Westfield Culver City</div>
+                            <div class="place-address">📍 6000 Sepulveda Blvd, Culver City, CA</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.5 <span style="color:var(--muted);font-weight:400">(19.9K reviews)</span></div>
+                                <div class="place-hours">🕐 10 AM – 9 PM</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=33.9853275,-118.39523" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?w=600&q=80" alt="Glendale Galleria" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">🎪</div>
+                        <div class="place-body">
+                            <div class="place-tag">Classic Mall</div>
+                            <div class="place-name">Glendale Galleria</div>
+                            <div class="place-address">📍 100 W Broadway, Glendale, CA</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.5 <span style="color:var(--muted);font-weight:400">(17.4K reviews)</span></div>
+                                <div class="place-hours">🕐 11 AM – 8 PM</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=34.1462627,-118.2567687" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                    <div class="place-card">
+                        <img class="place-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1581417478175-a9ef18f210c2?w=600&q=80" alt="Stonestown Galleria SF" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="place-image-placeholder" style="display:none;">🏙️</div>
+                        <div class="place-body">
+                            <div class="place-tag">SF Mall</div>
+                            <div class="place-name">Stonestown Galleria</div>
+                            <div class="place-address">📍 3251 20th Ave, San Francisco, CA</div>
+                            <div class="place-footer">
+                                <div class="place-rating">⭐ 4.3 <span style="color:var(--muted);font-weight:400">(6.9K reviews)</span></div>
+                                <div class="place-hours">🕐 11 AM – 8 PM</div>
+                            </div>
+                            <a class="maps-btn" href="https://maps.google.com/?q=37.7280313,-122.477088" target="_blank">🗺️ Open in Maps</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="footer" style="margin-top:40px;">
+                Built with <strong>LightGBM + FastAPI</strong> · California Housing Dataset · <strong>85.85% R² Accuracy</strong>
+            </div>
+        </div> <!-- end section-places -->
+
+        <!-- ===== NEWS SECTION ===== -->
+        <div id="section-news" style="display:none;animation:fadeUp 0.5s ease both;">
+            <div class="page-header">
+                <h2>📰 California Real Estate News</h2>
+                <p>Latest updates from the California property market</p>
+            </div>
+            <div class="news-grid">
+                <div class="news-card">
+                    <div class="news-tag">Market Update</div>
+                    <h3>California Home Prices Rise 8% in 2024</h3>
+                    <p>Bay Area and LA metro areas saw continued appreciation driven by tech sector demand and limited housing inventory.</p>
+                    <div class="news-date">📅 March 2024</div>
+                </div>
+                <div class="news-card">
+                    <div class="news-tag">Interest Rates</div>
+                    <h3>Mortgage Rates Drop Below 7% — Buyers Return</h3>
+                    <p>As rates ease, first-time homebuyers are re-entering the California market, particularly in inland regions like Sacramento and Riverside.</p>
+                    <div class="news-date">📅 February 2024</div>
+                </div>
+                <div class="news-card">
+                    <div class="news-tag">Investment</div>
+                    <h3>San Diego Named Top Real Estate Market for 2024</h3>
+                    <p>With strong job growth, military presence and coastal appeal, San Diego ranks #1 for ROI among major California cities.</p>
+                    <div class="news-date">📅 January 2024</div>
+                </div>
+                <div class="news-card">
+                    <div class="news-tag">Trend</div>
+                    <h3>Remote Work Drives Demand in Inland California</h3>
+                    <p>Cities like Fresno, Bakersfield and Stockton see 20%+ price gains as remote workers seek affordable alternatives to coastal metros.</p>
+                    <div class="news-date">📅 December 2023</div>
+                </div>
+                <div class="news-card">
+                    <div class="news-tag">Policy</div>
+                    <h3>California Passes New Zoning Laws to Boost Supply</h3>
+                    <p>New state legislation allows duplexes and ADUs in single-family zones statewide, aiming to add 2.5 million homes by 2030.</p>
+                    <div class="news-date">📅 November 2023</div>
+                </div>
+                <div class="news-card">
+                    <div class="news-tag">Forecast</div>
+                    <h3>LA Housing Market Expected to Stabilize in 2025</h3>
+                    <p>Analysts predict price growth to moderate to 3-5% as new construction and reduced migration ease demand pressure in Los Angeles.</p>
+                    <div class="news-date">📅 October 2023</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== INFO SECTION ===== -->
+        <div id="section-info" style="display:none;animation:fadeUp 0.5s ease both;">
+            <div class="page-header">
+                <h2>ℹ️ About This Tool</h2>
+                <p>How our ML model works and California buying tips</p>
+            </div>
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-icon">🤖</div>
+                    <h3>ML Model</h3>
+                    <p>We use LightGBM — a gradient boosting algorithm trained on 20,000+ California housing records for 85.85% accuracy.</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">📊</div>
+                    <h3>Data Source</h3>
+                    <p>Trained on the California Housing Dataset from scikit-learn with real census data from the 1990 California housing survey.</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">💡</div>
+                    <h3>Key Factor</h3>
+                    <p>MedInc (Median Income) is the #1 predictor at 52% feature importance — wealthier neighborhoods drive higher home prices.</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">🎯</div>
+                    <h3>85.85% Accuracy</h3>
+                    <p>Our LightGBM model with custom feature engineering outperforms Random Forest (80%) and basic XGBoost (84%) on this dataset.</p>
+                </div>
+            </div>
+            <div class="tips-card">
+                <div class="section-divider">🏠 California Home Buying Tips</div>
+                <div class="tip-item">
+                    <div class="tip-num">1</div>
+                    <div class="tip-content">
+                        <h4>Location Drives Everything</h4>
+                        <p>Median income of the area is the strongest price predictor. Coastal cities like LA and SF command 3-5x inland prices.</p>
+                    </div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-num">2</div>
+                    <div class="tip-content">
+                        <h4>Get Pre-Approved First</h4>
+                        <p>California's competitive market moves fast. Having a pre-approval letter gives you an edge in multiple-offer situations.</p>
+                    </div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-num">3</div>
+                    <div class="tip-content">
+                        <h4>Budget for California Property Tax</h4>
+                        <p>California property tax is ~1.1% annually. On a $600K home that's $6,600/year — always factor this into affordability.</p>
+                    </div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-num">4</div>
+                    <div class="tip-content">
+                        <h4>Consider Inland Cities for Value</h4>
+                        <p>Sacramento, Riverside and Fresno offer 40-60% lower prices than LA/SF with improving infrastructure and job markets.</p>
+                    </div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-num">5</div>
+                    <div class="tip-content">
+                        <h4>Watch for Natural Hazard Zones</h4>
+                        <p>Always check fire, flood and earthquake risk maps. Hazard zones affect insurance costs and resale value significantly.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== EDUCATION SECTION ===== -->
+        <div id="section-education" style="display:none;animation:fadeUp 0.5s ease both;">
+            <div style="text-align:center;margin-bottom:40px;">
+                <h2 style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;background:linear-gradient(135deg,#fff 30%,#F5A623);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;">🎓 Schools & Colleges</h2>
+                <p style="color:var(--muted);font-size:0.95rem;">Top educational institutions in California</p>
+            </div>
+
+            <div class="edu-tabs">
+                <button class="edu-tab active" onclick="switchEduTab('schools',this)">🏫 Top Schools</button>
+                <button class="edu-tab" onclick="switchEduTab('colleges',this)">🏛️ Top Universities</button>
+            </div>
+
+            <!-- Schools Panel -->
+            <div class="edu-panel active" id="edu-panel-schools">
+                <div class="edu-grid">
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=600&q=80" alt="LA High School" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">🏫</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Public High School</div>
+                            <div class="edu-name">Los Angeles High School</div>
+                            <div class="edu-address">📍 4650 W Olympic Blvd, Los Angeles, CA 90019</div>
+                            <div class="edu-footer">
+                                <div class="edu-hours">🕐 Mon–Fri: 8:30 AM – 3:30 PM</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=34.0559336,-118.3331381" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1588072432836-e10032774350?w=600&q=80" alt="Windward School" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">🌬️</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Private School</div>
+                            <div class="edu-name">Windward School</div>
+                            <div class="edu-address">📍 11350 Palms Blvd, Los Angeles, CA 90066</div>
+                            <div class="edu-footer">
+                                <div class="edu-hours">🕐 Mon–Fri: 8:00 AM – 3:30 PM</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=34.0174798,-118.4261578" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=600&q=80" alt="Wildwood School" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">🌲</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Progressive School</div>
+                            <div class="edu-name">Wildwood School</div>
+                            <div class="edu-address">📍 11811 W Olympic Blvd, Los Angeles, CA 90064</div>
+                            <div class="edu-footer">
+                                <div class="edu-hours">🕐 Mon–Fri: 8:00 AM – 3:30 PM</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=34.0332536,-118.4509359" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=600&q=80" alt="Pilgrim School" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">✝️</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Private School</div>
+                            <div class="edu-name">Pilgrim School</div>
+                            <div class="edu-address">📍 540 S Commonwealth Ave, Los Angeles, CA 90020</div>
+                            <div class="edu-footer">
+                                <div class="edu-hours">🕐 Mon–Fri: 8:00 AM – 3:00 PM</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=34.0644974,-118.2848984" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80" alt="Colburn School" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">🎵</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Music School ⭐ 4.7</div>
+                            <div class="edu-name">Colburn School</div>
+                            <div class="edu-address">📍 200 S Grand Ave, Los Angeles, CA 90012</div>
+                            <div class="edu-footer">
+                                <div class="edu-rating">⭐ 4.7 (103 reviews)</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=34.054114,-118.2499021" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&q=80" alt="Downtown Magnets High School" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">🧲</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Magnet School</div>
+                            <div class="edu-name">Downtown Magnets High School</div>
+                            <div class="edu-address">📍 1200 Colton St, Los Angeles, CA 90026</div>
+                            <div class="edu-footer">
+                                <div class="edu-hours">🕐 Mon–Fri: 7:00 AM – 5:00 PM</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=34.061395,-118.255175" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Colleges Panel -->
+            <div class="edu-panel" id="edu-panel-colleges">
+                <div class="edu-grid">
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?w=600&q=80" alt="UCLA" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">🐻</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Public University</div>
+                            <div class="edu-name">University of California, Los Angeles (UCLA)</div>
+                            <div class="edu-address">📍 Los Angeles, CA 90095</div>
+                            <div class="edu-footer">
+                                <div class="edu-rating">⭐ 4.6 (2.5K reviews)</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=34.0699182,-118.4438495" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=600&q=80" alt="USC" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">🏛️</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Private University</div>
+                            <div class="edu-name">University of Southern California (USC)</div>
+                            <div class="edu-address">📍 Los Angeles, CA 90007</div>
+                            <div class="edu-footer">
+                                <div class="edu-rating">⭐ 4.6 (1.7K reviews)</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=34.0223519,-118.285117" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1562774053-701939374585?w=600&q=80" alt="UC Berkeley" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">🐻</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Top Public University</div>
+                            <div class="edu-name">University of California, Berkeley</div>
+                            <div class="edu-address">📍 Berkeley, CA</div>
+                            <div class="edu-footer">
+                                <div class="edu-rating">⭐ 3.7 (1.8K reviews)</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=37.8712141,-122.255463" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=600&q=80" alt="UC San Diego" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">🌊</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Public University</div>
+                            <div class="edu-name">University of California, San Diego</div>
+                            <div class="edu-address">📍 9500 Gilman Dr, La Jolla, CA 92093</div>
+                            <div class="edu-footer">
+                                <div class="edu-rating">⭐ 4.6 (1.6K reviews)</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=32.8811679,-117.2343605" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://th.bing.com/th/id/OIP.1h3U-yaNSy5-C4aQmhYjMgHaFP?w=236&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" alt="LMU" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">✝️</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Private University</div>
+                            <div class="edu-name">Loyola Marymount University (LMU)</div>
+                            <div class="edu-address">📍 1 LMU Dr, Los Angeles, CA 90045</div>
+                            <div class="edu-footer">
+                                <div class="edu-rating">⭐ 4.5 (369 reviews)</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=33.9691953,-118.4188984" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <img class="edu-img" crossorigin="anonymous" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=600&q=80" alt="USF" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="edu-img-placeholder" style="display:none;">🌁</div>
+                        <div class="edu-body">
+                            <div class="edu-tag">Jesuit University</div>
+                            <div class="edu-name">University of San Francisco</div>
+                            <div class="edu-address">📍 2130 Fulton St, San Francisco, CA 94117</div>
+                            <div class="edu-footer">
+                                <div class="edu-rating">⭐ 4.5 (224 reviews)</div>
+                                <a class="maps-btn" href="https://maps.google.com/?q=37.7765643,-122.4507187" target="_blank">🗺️ Maps</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CONTACT SECTION ===== -->
+        <div id="section-contact" style="display:none;animation:fadeUp 0.5s ease both;">
+            <div class="page-header">
+                <h2>📩 Contact Us</h2>
+                <p>Have questions? We'd love to hear from you!</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info-card">
+                    <div class="section-divider">Get In Touch</div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📧</div>
+                        <div>
+                            <div class="contact-label">Email</div>
+                            <div class="contact-value">saravana@capricepredict.com</div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📱</div>
+                        <div>
+                            <div class="contact-label">Phone</div>
+                            <div class="contact-value">+91 98765 43210</div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div>
+                            <div class="contact-label">Location</div>
+                            <div class="contact-value">Tamil Nadu, India 🇮🇳</div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">🐙</div>
+                        <div>
+                            <div class="contact-label">GitHub</div>
+                            <div class="contact-value">github.com/SARAVANAKUMAR0911</div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">⏰</div>
+                        <div>
+                            <div class="contact-label">Response Time</div>
+                            <div class="contact-value">Within 24 hours</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form-card">
+                    <div class="section-divider">Send Message</div>
+                    <div class="form-row">
+                        <label style="font-size:0.75rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);">Your Name</label>
+                        <input type="text" id="contactName" placeholder="e.g. Saravana Kumar" style="background:rgba(255,255,255,0.05);border:1px solid rgba(26,111,196,0.2);border-radius:12px;padding:13px 15px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.95rem;width:100%;outline:none;">
+                    </div>
+                    <div class="form-row">
+                        <label style="font-size:0.75rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);">Email Address</label>
+                        <input type="text" id="contactEmail" placeholder="e.g. your@email.com" style="background:rgba(255,255,255,0.05);border:1px solid rgba(26,111,196,0.2);border-radius:12px;padding:13px 15px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.95rem;width:100%;outline:none;">
+                    </div>
+                    <div class="form-row">
+                        <label style="font-size:0.75rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);">Subject</label>
+                        <input type="text" id="contactSubject" placeholder="e.g. Price Prediction Query" style="background:rgba(255,255,255,0.05);border:1px solid rgba(26,111,196,0.2);border-radius:12px;padding:13px 15px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.95rem;width:100%;outline:none;">
+                    </div>
+                    <div class="form-row">
+                        <label style="font-size:0.75rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);">Message</label>
+                        <textarea id="contactMsg" placeholder="Your message here..." style="background:rgba(255,255,255,0.05);border:1px solid rgba(26,111,196,0.2);border-radius:12px;padding:13px 15px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.95rem;width:100%;outline:none;resize:vertical;min-height:110px;"></textarea>
+                    </div>
+                    <button class="btn-primary" onclick="sendMessage()">📨 Send Message</button>
+                    <div class="success-msg" id="successMsg">✅ Message sent! We'll reply within 24 hours.</div>
+                </div>
+            </div>
+            <div style="text-align:center;margin-top:40px;color:var(--muted);font-size:0.8rem;">
+                Built with <strong style="color:#F5A623;">LightGBM + FastAPI</strong> · California Housing Dataset · <strong style="color:#F5A623;">85.85% R² Accuracy</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Section switching
+        const allSections = ['predict','news','places','education','info','contact'];
+        function showSection(name) {
+            allSections.forEach(s => {
+                document.getElementById('section-' + s).style.display = 'none';
+                const btn = document.getElementById('btn-' + s);
+                if (btn) { btn.style.background = 'transparent'; btn.style.color = 'rgba(232,240,254,0.45)'; }
+            });
+            document.getElementById('section-' + name).style.display = 'block';
+            const activeBtn = document.getElementById('btn-' + name);
+            if (activeBtn) { activeBtn.style.background = 'rgba(26,111,196,0.2)'; activeBtn.style.color = '#E8F0FE'; }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Education Tab Switch
+        function switchEduTab(tab, el) {
+            document.querySelectorAll('.edu-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.edu-panel').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('edu-panel-' + tab).classList.add('active');
+        }
+
+        // Contact Form
+        function sendMessage() {
+            const name = document.getElementById('contactName').value;
+            const email = document.getElementById('contactEmail').value;
+            const msg = document.getElementById('contactMsg').value;
+            if (!name || !email || !msg) { alert('All fields fill pannunga!'); return; }
+            document.getElementById('successMsg').style.display = 'block';
+            document.getElementById('contactName').value = '';
+            document.getElementById('contactEmail').value = '';
+            document.getElementById('contactSubject').value = '';
+            document.getElementById('contactMsg').value = '';
+            setTimeout(() => { document.getElementById('successMsg').style.display = 'none'; }, 4000);
+        }
+
+        // Places Tab Switch
+        function switchTab(tab, el) {
+            document.querySelectorAll('.places-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.places-panel').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('panel-' + tab).classList.add('active');
+        }
+
+        // Background Slideshow
+        const slides = document.querySelectorAll('.bg-slide');
+        let current = 0;
+        setInterval(() => {
+            slides[current].classList.remove('active');
+            current = (current + 1) % slides.length;
+            slides[current].classList.add('active');
+        }, 5000);
+
+        // City Search
+        document.getElementById('searchBtn').addEventListener('click', async function() {
+            const city = document.getElementById('cityInput').value.trim();
+            if (!city) { alert('City name enter pannunga!'); return; }
+
+            const info = document.getElementById('locationInfo');
+            info.style.display = 'block';
+            info.style.color = '#2ed573';
+            info.textContent = '⏳ Searching...';
+
+            try {
+                const response = await fetch('/get_location', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ city: city })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('Latitude').value = result.latitude;
+                    document.getElementById('Longitude').value = result.longitude;
+                    document.getElementById('Latitude').classList.add('locked');
+                    document.getElementById('Longitude').classList.add('locked');
+                    info.textContent = '✅ Found: ' + result.address;
+                } else {
+                    info.style.color = '#ff4757';
+                    info.textContent = '❌ ' + result.message;
+                }
+            } catch(e) {
+                info.style.color = '#ff4757';
+                info.textContent = '❌ Error: ' + e.message;
+            }
+        });
+
+        document.getElementById('cityInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') document.getElementById('searchBtn').click();
+        });
+
+        // Predict
+        document.getElementById('predictBtn').addEventListener('click', async function() {
+            const fields = ['MedInc','HouseAge','AveRooms','AveBedrms','Population','AveOccup','Latitude','Longitude'];
+            const data = {};
+            for (let f of fields) {
+                const val = document.getElementById(f).value;
+                if (!val) { alert(f + ' fill pannunga!'); return; }
+                data[f] = parseFloat(val);
+            }
+
+            this.textContent = '⏳ Predicting...';
+            this.disabled = true;
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                document.getElementById('resultPrice').textContent = result.predicted_price;
+                document.getElementById('resultSub').textContent = 'California Market Estimate';
+                document.getElementById('resultDetails').innerHTML = `
+                    <div class="result-detail-item">City: <span>${document.getElementById('cityInput').value || 'Custom'}</span></div>
+                    <div class="result-detail-item">Income: <span>${data.MedInc}</span></div>
+                    <div class="result-detail-item">Rooms: <span>${data.AveRooms}</span></div>
+                `;
+
+                const card = document.getElementById('resultCard');
+                card.style.display = 'block';
+                card.style.animation = 'none';
+                card.offsetHeight;
+                card.style.animation = 'resultPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both';
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch(e) {
+                alert('Error: ' + e.message);
+            } finally {
+                this.textContent = '🔮 Predict Price';
+                this.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
