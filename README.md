@@ -1,4 +1,4 @@
-# 🌴 California House Price Predictor
+# California House Price Predictor
 
 A machine learning web app to predict house prices in California using LightGBM.
 
@@ -6,7 +6,7 @@ A machine learning web app to predict house prices in California using LightGBM.
 
 ---
 
-## 📊 Model Performance
+## Model Performance
 
 | Model | R² Score |
 |-------|----------|
@@ -14,22 +14,22 @@ A machine learning web app to predict house prices in California using LightGBM.
 | Random Forest | 80.20% |
 | XGBoost Basic | 84.09% |
 | XGBoost Tuned | 85.44% |
-| **LightGBM (Final)** | **85.85%** ✅ |
+| **LightGBM (Final)** | **85.85%** |
 
 ---
 
-## 🚀 Features
+##  Features
 
-- 🔮 Predict house prices across California cities
-- 🔍 Search any California city → Auto lat/long fill
-- 📍 View best scenic spots & shopping malls
-- 🎓 Explore top schools & universities
-- 📰 California real estate news & market updates
-- 📩 Contact form
+-  Predict house prices across California cities
+-  Search any California city → Auto lat/long fill
+-  View best scenic spots & shopping malls
+-  Explore top schools & universities
+-  California real estate news & market updates
+-  Contact form
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 - **ML Model** - LightGBM with feature engineering
 - **Backend** - FastAPI
@@ -38,18 +38,18 @@ A machine learning web app to predict house prices in California using LightGBM.
 
 ---
 
-## 🔑 Key Features Used
+##  Key Features Used
 
 | Feature | Importance |
 |---------|------------|
-| MedInc (Median Income) | 52% 🏆 |
+| MedInc (Median Income) | 52%  |
 | Latitude / Longitude | 18% |
 | AveRooms | 10% |
 | HouseAge | 8% |
 
 ---
 
-## ⚙️ Installation
+##  Installation
 
 ```bash
 # Clone the repo
@@ -67,7 +67,7 @@ Open browser → `http://127.0.0.1:8000`
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 ├── app.py                  # FastAPI backend
@@ -76,14 +76,9 @@ Open browser → `http://127.0.0.1:8000`
 ├── templates/
 │   └── index.html          # Frontend UI
 └── requirements.txt
-```
 
----
+##  Author
 
-## 👨‍💻 Author
+**SARAVANAKUMAR P** - [@SARAVANAKUMAR0911](https://github.com/SARAVANAKUMAR0911)
 
-**Saravana Kumar** - [@SARAVANAKUMAR0911](https://github.com/SARAVANAKUMAR0911)
 
----
-
-⭐ Star this repo if you found it useful!
